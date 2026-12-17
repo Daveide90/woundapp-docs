@@ -18,6 +18,7 @@ class AssessmentScalesViewModel(
     private val nortonDao: NortonDao,
     private val nrs2002Dao: NRS2002Dao,
     private val painNrsDao: PainNRSDao,
+    private val barthelDao: BarthelDao,
     private val auditRepository: AuditRepository
 ) : ViewModel() {
 
@@ -87,6 +88,28 @@ class AssessmentScalesViewModel(
         }
     }
 
+    fun saveBarthel(score: BarthelScale.BarthelScore, onSaved: () -> Unit) {
+        saveScope.launch {
+            val entity = BarthelAssessmentEntity(
+                patientId = patientId,
+                alimentazione = score.alimentazione,
+                bagno = score.bagno,
+                igienePersonale = score.igienePersonale,
+                vestirsi = score.vestirsi,
+                continenzaIntestinale = score.continenzaIntestinale,
+                continenzaUrinaria = score.continenzaUrinaria,
+                toilette = score.toilette,
+                trasferimenti = score.trasferimenti,
+                deambulazione = score.deambulazione,
+                scale = score.scale,
+                totalScore = score.total
+            )
+            val id = barthelDao.insert(entity)
+            auditRepository.log("CREATE_BARTHEL", "BarthelAssessment", id, "Score: ${score.total}")
+            withContext(Dispatchers.Main) { onSaved() }
+        }
+    }
+
     companion object {
         fun factory(patientId: Long) = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -97,6 +120,7 @@ class AssessmentScalesViewModel(
                     db.nortonDao(),
                     db.nrs2002Dao(),
                     db.painNrsDao(),
+                    db.barthelDao(),
                     AuditRepository(db.auditDao())
                 ) as T
             }

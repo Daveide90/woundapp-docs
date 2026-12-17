@@ -4,7 +4,7 @@
 
 A concept of how a wound documentation app should be: photos, measurements, dressings and scale scores over time, all on the phone. · Un concept di come dovrebbe essere un'app per documentare le lesioni: foto, misure, medicazioni e punteggi delle scale nel tempo, tutto sul telefono.
 
-Version 1.6.9-docs · Android 11 or later · not on Google Play: test builds are shared by hand.
+Version 1.7.0-docs · Android 11 or later · not on Google Play: test builds are shared by hand.
 
 <p align="center">
   <a href="https://github.com/Daveide90/woundapp-docs/releases/latest/download/WoundAppDocs.apk"><img src="docs/pulsante-download.svg" width="340" alt="Download APK · Scarica l'APK"></a>
@@ -27,6 +27,8 @@ Version 1.6.9-docs · Android 11 or later · not on Google Play: test builds are
 <tr><td align="center"><b>Backup</b> · Backup</td><td align="center"><b>Settings</b> · Impostazioni</td><td align="center"><b>Privacy</b> · Privacy</td><td align="center"><b>Audit log</b> · Registro</td></tr>
 </table>
 
+<sub><b>The images show version 1.6.5: the Barthel Index added in 1.7.0 is not in them yet.</b> · <b>Le immagini mostrano la versione 1.6.5: l'indice di Barthel, aggiunto nella 1.7.0, non c'è ancora.</b></sub>
+
 <sub><b>These images are an HTML mockup of the interface, not screenshots</b>: the real app blocks screen capture to protect patient data. Made from the app's code and texts with invented data (`docs/mockup/mockup.html`); details may differ slightly. · <b>Queste immagini sono un mockup HTML dell'interfaccia, non catture dello schermo</b>: l'app vera impedisce le catture per proteggere i dati dei pazienti. Ricostruite dal codice e dai testi dell'app con dati inventati; i dettagli possono differire un poco.</sub>
 
 ---
@@ -43,7 +45,7 @@ WoundApp Docs is a concept of how an app should help a nurse or a clinician docu
 | **Body map** | 38 zones, front and back (perineum and face included); each wound is pinned to its zone, with type and origin. |
 | **Dressings** | Up to 4 photos per dressing from the system gallery, reordered by dragging (the first is the cover). Tissue composition entered by hand with four sliders (necrotic, slough, granulation, epithelial). Length, width and depth in mm or cm, exudate, primary and secondary dressing, optional procedural pain, notes. The date can be corrected, never set in the future. |
 | **History and comparison** | Timeline of every wound with photos and measurements. Two photos of the same wound can be viewed side by side or overlaid with adjustable opacity, and aligned with the finger. Display only: nothing is highlighted or computed. |
-| **Scales** | Norton, NRS-2002 (final screening component only) and NRS pain, with item descriptions paraphrased from the published sources. Raw score only: no cut-offs, no risk bands, no interpretation. The score history is a neutral chart. |
+| **Scales** | Norton, NRS-2002 (final screening component only), NRS pain and the Barthel Index. Norton and NRS-2002 item descriptions are paraphrased from the published sources; the Barthel Index uses the wording of its sources: the original 1965 form in English (used with permission for non-commercial purposes) and the validated Italian version (Galeoto et al., 2015). Raw score only: no cut-offs, no risk bands, no interpretation. The score history is a neutral chart. |
 | **PDF report** | Documentation report per patient: chronological table, stacked bar chart of tissue percentages by date, numbered and dated photos. Useful also for GDPR access and portability requests. |
 | **Backup and transfer** | Encrypted backup of everything or of a single patient, to hand a patient over to a colleague. Import merges without duplicates: a patient already present is recognised and only new wounds, dressings, photos and scores are added. |
 | **Audit log** | Local log of the main operations on patients, wounds, dressings and exports. |
@@ -122,7 +124,7 @@ WoundApp Docs è un concept di come un'app dovrebbe aiutare l'infermiere o il me
 | **Mappa corporea** | 38 zone, davanti e dietro (perineo e viso compresi); ogni lesione è agganciata alla sua zona, con tipo e origine. |
 | **Medicazioni** | Fino a 4 foto per medicazione dalla galleria di sistema, riordinabili trascinandole (la prima è la copertina). Composizione tissutale inserita a mano con quattro cursori (necrotico, slough, granulazione, epitelio). Lunghezza, larghezza e profondità in mm o cm, essudato, medicazione primaria e secondaria, dolore procedurale facoltativo, note. La data si può correggere, mai nel futuro. |
 | **Storico e confronto** | Cronologia di ogni lesione con foto e misure. Due foto della stessa lesione si guardano affiancate o sovrapposte con opacità regolabile, e si allineano col dito. Solo visualizzazione: niente viene evidenziato o calcolato. |
-| **Scale** | Norton, NRS-2002 (solo la parte «final screening») e NRS del dolore, con le descrizioni degli item parafrasate dalle fonti pubblicate. Solo il punteggio grezzo: nessun cut-off, nessuna fascia di rischio, nessuna interpretazione. Lo storico dei punteggi è un grafico neutro. |
+| **Scale** | Norton, NRS-2002 (solo la parte «final screening»), NRS del dolore e indice di Barthel. Per Norton e NRS-2002 le descrizioni degli item sono parafrasate dalle fonti pubblicate; l'indice di Barthel usa le parole delle sue fonti: il modulo originale del 1965 in inglese (usato con permesso per scopi non commerciali) e la versione italiana validata (Galeoto e colleghi, 2015). Solo il punteggio grezzo: nessun cut-off, nessuna fascia di rischio, nessuna interpretazione. Lo storico dei punteggi è un grafico neutro. |
 | **Report PDF** | Report di documentazione per paziente: tabella cronologica, grafico a barre delle percentuali dei tessuti per data, foto numerate e datate. Utile anche per le richieste di accesso e portabilità del GDPR. |
 | **Backup e trasferimento** | Backup cifrato di tutto o di un solo paziente, per passarlo a un collega. L'importazione unisce senza doppioni: il paziente già presente viene riconosciuto e si aggiungono solo lesioni, medicazioni, foto e punteggi nuovi. |
 | **Registro attività** | Registro sul telefono delle operazioni principali su pazienti, lesioni, medicazioni ed esportazioni. |

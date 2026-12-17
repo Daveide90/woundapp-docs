@@ -1,0 +1,40 @@
+Alimentazione
+0|non in grado di alimentarsi
+5|ha bisogno di assistenza (tagliare la carne, ecc.) oppure necessita di una dieta modificata (dieta semisolida – liquida) o alimentazione artificiale (PEG, ecc.)
+10|in grado di alimentarsi
+Capacità di farsi il bagno o la doccia
+0|non in grado di lavarsi autonomamente
+5|in grado di lavarsi autonomamente
+Cura dell'aspetto esteriore
+0|ha bisogno di assistenza nella cura personale
+5|in grado di lavarsi la faccia, pettinarsi, lavarsi i denti, radersi
+Capacità di vestirsi
+0|non in grado di vestirsi autonomamente
+5|ha bisogno di assistenza, ma è in grado di vestirsi parzialmente in autonomia
+10|in grado di vestirsi autonomamente (bottoni, cerniere lampo, lacci, ecc.)
+Transito intestinale
+0|non in grado di controllare l'alvo
+5|occasionalmente non in grado di controllare l'alvo
+10|in grado di controllare l'alvo
+Vescica
+0|non in grado di controllare la minzione
+5|occasionalmente non in grado di controllare la minzione
+10|in grado di controllare la minzione
+Utilizzo del wc (sedersi e alzarsi, pulirsi, rivestirsi)
+0|non in grado di utilizzare il wc
+5|in grado di utilizzare il wc con assistenza
+10|in grado di utilizzare il wc autonomamente
+Trasferimenti (dalla posizione seduta sul letto alla sedia e viceversa)
+0|non in grado di effettuare i trasferimenti
+5|è in grado di stare seduto, ma necessita di massima assistenza nei trasferimenti
+10|è in grado di stare seduto, ma necessita di minima assistenza (verbale o fisico)
+15|è in grado di effettuare trasferimenti
+Mobilità (su superfici piane)
+0|non in grado di spostarsi per più di 50 metri
+5|in grado di spostarsi su sedia a rotelle, anche su percorsi non rettilinei, per più di 50 metri
+10|in grado di deambulare per più di 50 metri con l'assistenza (verbale o fisica) di una persona
+15|in grado di deambulare (anche con ausili) per più di 50 metri
+Scale
+0|non in grado di salire e scendere le scale
+5|in grado di salire e scendere le scale con assistenza
+10|in grado di salire e scendere le scale autonomamente

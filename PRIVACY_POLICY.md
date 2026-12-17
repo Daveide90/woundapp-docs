@@ -1,7 +1,7 @@
 # Privacy Policy — WoundApp Docs
 
 **Versione 3 / Version 3**  
-**Ultimo aggiornamento / Last updated: novembre 2026 / November 2026**
+**Ultimo aggiornamento / Last updated: dicembre 2026 / December 2026**
 
 ---
 
@@ -27,7 +27,7 @@ L'App tratta le seguenti categorie di dati, inseriti dal professionista sanitari
 
 - Dati anagrafici del paziente (nome, cognome, reparto, letto)
 - Valutazioni cliniche delle lesioni cutanee (misure, percentuali di tessuto, essudato e tipo di essudato)
-- Scale di valutazione: Norton, NRS-2002 (sola componente "final screening"), NRS Dolore
+- Scale di valutazione: Norton, NRS-2002 (sola componente "final screening"), NRS Dolore, indice di Barthel
 - Fotografie delle lesioni cutanee (selezionate dalla galleria e cifrate all'importazione)
 - Note e anamnesi della lesione, note del paziente
 - Storia delle medicazioni, inclusi data della medicazione, dolore procedurale (se rilevato) e medicazione primaria/secondaria applicata
@@ -72,7 +72,7 @@ Misure di sicurezza:
 
 L'App non trasferisce **automaticamente** alcun dato a terze parti, server esterni o servizi cloud: non esiste alcun canale di rete.
 
-Esiste un **export manuale cifrato**: l'operatore puo, su sua esplicita azione, esportare un report di documentazione PDF o un backup cifrato (completo o del singolo paziente, AES-256-GCM con password di almeno 12 caratteri) e condividerlo con gli strumenti del dispositivo. La custodia e la trasmissione dei file esportati sono sotto la responsabilita del titolare.
+Esiste un **export manuale**: l'operatore puo, su sua esplicita azione, esportare un report di documentazione PDF (non cifrato: l'app lo avvisa prima di crearlo) o un backup cifrato (completo o del singolo paziente, AES-256-GCM con password di almeno 12 caratteri) e condividerlo con gli strumenti del dispositivo. La custodia e la trasmissione dei file esportati sono sotto la responsabilita del titolare.
 
 ### 8. Conservazione
 
@@ -122,7 +122,7 @@ The App processes the following data categories, entered by the healthcare profe
 
 - Patient demographics (name, surname, ward, bed)
 - Clinical wound assessments (measurements, tissue percentages, exudate and exudate type)
-- Assessment scales: Norton, NRS-2002 (final screening component only), Pain NRS
+- Assessment scales: Norton, NRS-2002 (final screening component only), Pain NRS, Barthel Index
 - Wound photographs (selected from the gallery and encrypted on import)
 - Wound notes/history and patient notes
 - Dressing history, including dressing date, procedural pain (if recorded) and applied primary/secondary dressing
@@ -167,7 +167,7 @@ Security measures:
 
 The App does not **automatically** transfer any data to third parties, external servers, or cloud services: there is no network channel.
 
-A **manual encrypted export** exists: the operator may, upon explicit action, export a PDF documentation report or an encrypted backup (full or single-patient, AES-256-GCM with a password of at least 12 characters) and share it via device tools. Custody and transmission of exported files are the controller's responsibility.
+A **manual export** exists: the operator may, upon explicit action, export a PDF documentation report (not encrypted: the app warns before creating it) or an encrypted backup (full or single-patient, AES-256-GCM with a password of at least 12 characters) and share it via device tools. Custody and transmission of exported files are the controller's responsibility.
 
 ### 8. Retention
 

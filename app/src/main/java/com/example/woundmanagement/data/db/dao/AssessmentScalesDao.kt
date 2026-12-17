@@ -57,3 +57,15 @@ interface PainNRSDao {
     @Delete
     suspend fun delete(assessment: PainNRSAssessmentEntity)
 }
+
+@Dao
+interface BarthelDao {
+    @Query("SELECT * FROM barthel_assessments WHERE patientId = :patientId ORDER BY createdAt DESC")
+    fun getByPatient(patientId: Long): Flow<List<BarthelAssessmentEntity>>
+
+    @Insert
+    suspend fun insert(assessment: BarthelAssessmentEntity): Long
+
+    @Delete
+    suspend fun delete(assessment: BarthelAssessmentEntity)
+}

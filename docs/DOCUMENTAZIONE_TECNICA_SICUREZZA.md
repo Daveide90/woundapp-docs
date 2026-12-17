@@ -1,7 +1,7 @@
 # WoundApp — Documentazione Tecnica e di Sicurezza
 
-**Versione:** v1.0 (build 32)  
-**Data documento:** giugno 2026  
+**Versione:** v1.7.0-docs (build 62)  
+**Data documento:** dicembre 2026  
 **Classificazione:** Uso interno — Documentazione per IT e DPO
 
 ---
@@ -61,34 +61,37 @@ Professionisti sanitari soggetti al segreto professionale ai sensi dell'Art. 9(3
 ### 2.2 Struttura del database
 
 **Database:** `wound_management_mdr.db` — cifrato con SQLCipher  
-**Versione schema:** 11  
+**Versione schema:** 14  
 **Migrazioni rilevanti:** oltre alle migrazioni storiche, la migrazione alla v10 ha potato le tabelle delle scale rimosse (Braden, BWAT, MNA, MUST, TIME, TIMERS) e i residui dell'analisi immagine; la migrazione alla **v11** (release 1.1.0-docs) ha aggiunto la colonna `notes` alle lesioni, eliminato le tabelle `barthel_assessments`/`conley_assessments` (scale rimosse) e ricreato `dressing_events` con dolore opzionale (nullable) e i campi strutturati tipo essudato / medicazione primaria / medicazione secondaria; e' inoltre prevista una migrazione di **rekey** dei database legacy (vedi §3.1).
 
-#### 7 Tabelle
+#### 9 Tabelle
 
 | Tabella | Descrizione | FK Parent |
 |---------|-------------|-----------|
 | `patients` | Anagrafica pazienti | — |
 | `wound_assessments` | Lesioni registrate | patients (CASCADE) |
 | `dressing_events` | Medicazioni effettuate | wound_assessments (CASCADE) |
+| `dressing_photos` | Foto di ogni medicazione (fino a 4) | dressing_events (CASCADE) |
 | `norton_assessments` | Scala Norton | patients (CASCADE) |
 | `nrs2002_assessments` | NRS-2002 (screening finale) | patients (CASCADE) |
 | `pain_nrs_assessments` | Scala dolore NRS | patients (CASCADE) |
+| `barthel_assessments` | Indice di Barthel | patients (CASCADE) |
 | `audit_log` | Registro attivita' | — |
 
 Tutte le tabelle figlie hanno `ON DELETE CASCADE`: l'eliminazione di un paziente rimuove automaticamente tutti i dati associati.
 
 ### 2.3 Scale di valutazione
 
-L'app registra e mostra **solo il punteggio numerico grezzo** (somma aritmetica degli item). **Nessun cutoff, fascia di rischio, categoria o interpretazione** e' presente nel codice o nella UI. Le descrizioni degli item sono **parafrasate** dalle fonti (nessuna riproduzione verbatim).
+L'app registra e mostra **solo il punteggio numerico grezzo** (somma aritmetica degli item). **Nessun cutoff, fascia di rischio, categoria o interpretazione** e' presente nel codice o nella UI. Per Norton e NRS-2002 le descrizioni degli item sono **parafrasate** dalle fonti (nessuna riproduzione verbatim); l'indice di Barthel usa invece le parole delle sue fonti, come chiede la licenza.
 
 | Scala | Items | Range | Riferimento |
 |-------|-------|-------|-------------|
 | **Norton** | 5 (ciascuno 1–4) | 5–20 | Norton et al., 1962 |
 | **NRS-2002 — screening finale** | stato nutrizionale 0–3 + gravita' malattia 0–3 + eta' ≥70 (+1) | 0–7 | ESPEN — Kondrup et al., 2003 (pre-screening a 4 domande **non** incluso) |
 | **Pain NRS** | 1 (0–10, sole ancore pubblicate 0/10) + descrittori tipo/carattere (non interpretativi) | 0–10 | Numeric Rating Scale (uso clinico standard) |
+| **Indice di Barthel** | 10 attivita' (punti 0, 5, 10 o 15 secondo la voce) | 0–100 | Mahoney e Barthel, 1965: uso libero per scopi non commerciali con la citazione, diritto d'autore della Maryland State Medical Society. Voci in inglese dal modulo originale; voci in italiano dalla versione validata di Galeoto et al., Int J Neurol Neurother 2015;2:028 (licenza CC BY) |
 
-Scale presenti in versioni precedenti e **rimosse**: Braden, BWAT, MNA, MUST (copyright/licenza), TIME/TIMERS (codice morto eliminato) e, dalla v1.1.0-docs, **Barthel** (copyright attivo MedChi/Mapi) e la **valutazione interna del rischio cadute** (non validata, non pertinente al wound care).
+Scale presenti in versioni precedenti e **rimosse**: Braden, BWAT, MNA, MUST (copyright/licenza), TIME/TIMERS (codice morto eliminato) e, dalla v1.1.0-docs, la **valutazione interna del rischio cadute** (non validata, non pertinente al wound care). L'indice di **Barthel**, tolto nella v1.1.0-docs, e' tornato nella v1.7.0-docs: l'app e' gratuita e la licenza ne consente l'uso non commerciale con la citazione.
 
 ### 2.4 Navigazione e flusso utente
 
@@ -96,8 +99,8 @@ Scale presenti in versioni precedenti e **rimosse**: Braden, BWAT, MNA, MUST (co
 Consenso Privacy + EULA → Login (biometrico o credenziale dispositivo) → Lista Pazienti
                                                 ├── Dettaglio Paziente
                                                 │     ├── Nuova Lesione (body map)
-                                                │     ├── Medicazione (foto da galleria, ROI facoltativa, tessuti manuali, essudato, medicazioni, data, note)
-                                                │     └── Scale (Norton, NRS-2002, Pain NRS)
+                                                │     ├── Medicazione (foto da galleria, tessuti manuali, essudato, medicazioni, data, note)
+                                                │     └── Scale (Norton, NRS-2002, Pain NRS, Barthel)
                                                 └── Impostazioni
                                                       ├── Registro Attivita'
                                                       ├── Backup (creazione)
@@ -136,7 +139,7 @@ L'app **non** contiene alcuna tabella o guida che associ lo stato della ferita a
 **Flusso:**
 1. Al primo avvio, `DatabaseKeyManager` genera 32 byte casuali con `SecureRandom`
 2. La chiave viene salvata in `EncryptedSharedPreferences` protette dal Keystore
-3. Dopo il login, la chiave viene letta, passata a `SupportFactory` e azzerata dalla memoria
+3. Dopo il login, la chiave viene letta e passata a `SupportOpenHelperFactory`, che la tiene per aprire il database al primo uso: per questo l'app non la azzera in memoria
 
 ### 3.2 Crittografia delle fotografie
 
@@ -169,7 +172,7 @@ Le fotografie **non** vengono scattate in-app: l'operatore le **seleziona dalla 
 | Evento | Login e timeout loggati nell'audit (`LOGIN`, `SESSION_TIMEOUT`) |
 | Apertura dati | Il database viene aperto **solo dopo** autenticazione riuscita |
 
-Se il Keystore non e' disponibile (es. dopo reset biometrico), le preferenze vengono cancellate e l'utente e' forzato a ri-autenticarsi e ri-accettare il consenso.
+Se la chiave del Keystore legata all'autenticazione non e' disponibile, l'accesso si ferma con un messaggio e il prompt non parte. Le preferenze e le bozze cifrate non ripiegano mai su un archivio in chiaro: se il Keystore non risponde, per le preferenze l'app si ferma con un errore (`SecurityException`); per le bozze l'errore viene assorbito e la bozza semplicemente non viene letta ne' salvata.
 
 *Miglioria pianificata:* binding crittografico **completo** della chiave del database alla biometria (con strategia di recupero al re-enrollment biometrico) — vedi `SECURITY.md`.
 
@@ -188,7 +191,7 @@ Se il Keystore non e' disponibile (es. dopo reset biometrico), le preferenze ven
 | `android:allowBackup="false"` | Disabilita backup Android nativi |
 | `data_extraction_rules.xml` | Esclude TUTTI i domini (file, database, sharedpref, external) sia da cloud backup sia da device transfer |
 | Nessun permesso INTERNET | Nessuna trasmissione di rete dall'app |
-| FileProvider limitato | Solo `cache-path/backups/` esposto, `exported="false"` |
+| FileProvider limitato | Esposti solo `cache-path/backups/` e `cache-path/exports/` (backup e report da condividere), `exported="false"` |
 
 ### 3.6 Backup manuale cifrato
 
@@ -198,7 +201,7 @@ Il backup e' l'unico modo per trasferire dati tra dispositivi (completo o **per 
 
 ```
 [4 byte] Magic: "WBAK"
-[4 byte] Versione: 2 (v1 ancora leggibile in import)
+[4 byte] Versione: 3 (v1 e v2 ancora leggibili in import)
 [16 byte] Salt PBKDF2 (SecureRandom)
 [12 byte] IV AES-GCM (SecureRandom)
 [N byte] Dati cifrati (JSON compresso GZIP)
@@ -209,7 +212,7 @@ Il backup e' l'unico modo per trasferire dati tra dispositivi (completo o **per 
 | Parametro | Valore |
 |-----------|--------|
 | Key derivation | PBKDF2WithHmacSHA256 |
-| Iterazioni | **600.000** (formato v2, OWASP 2024); v1 a 210.000 letta in retrocompatibilita' |
+| Iterazioni | **600.000** (formati v2 e v3, OWASP 2024); v1 a 210.000 letta in retrocompatibilita' |
 | Salt | 16 byte, `SecureRandom` |
 | Algoritmo cifratura | AES/GCM/NoPadding |
 | Lunghezza chiave | 256 bit |
@@ -230,7 +233,7 @@ Il backup e' l'unico modo per trasferire dati tra dispositivi (completo o **per 
 | Responsabilita' operatore | Warning esplicito: l'operatore e' responsabile della custodia del file esportato |
 | Condivisione | Via `FileProvider` con `FLAG_GRANT_READ_URI_PERMISSION` (permesso temporaneo) |
 
-*Miglioria pianificata:* AAD (Additional Authenticated Data) sull'header del backup — vedi `SECURITY.md`.
+Dal formato v3 l'header del backup (firma, versione, salt, IV) e' autenticato come AAD (Additional Authenticated Data): una sua manomissione fa fallire la decifratura.
 
 ### 3.7 Audit trail
 
@@ -248,6 +251,7 @@ L'app mantiene un **registro locale delle principali operazioni** su pazienti e 
 | `CREATE_NORTON` | Scala Norton compilata |
 | `CREATE_NRS2002` | NRS-2002 (screening finale) compilato |
 | `CREATE_PAIN_NRS` | Pain NRS compilata |
+| `CREATE_BARTHEL` | Indice di Barthel compilato |
 | `BACKUP_CREATED` | Backup completo generato |
 | `BACKUP_RESTORED` | Backup importato |
 
@@ -289,10 +293,11 @@ L'informativa viene mostrata al primo avvio e deve essere accettata prima dell'u
 3. **Finalita'** — Documentazione clinica e continuita' assistenziale
 4. **Base giuridica** — Art. 9(2)(h) GDPR (assistenza sanitaria) + Art. 9(3) (segreto professionale)
 5. **Archiviazione e sicurezza** — Cifratura AES-256, autenticazione, no rete, audit log
-6. **Diritti dell'interessato** — Artt. 15–22 GDPR
+6. **Diritti dell'interessato** — Artt. 15–22 GDPR e reclamo al Garante per la protezione dei dati personali (art. 77)
 7. **Conservazione** — Rimando agli obblighi di conservazione della documentazione sanitaria previsti dalle norme nazionali e dalle regole della struttura (dalla 1.6.9 senza un numero di anni né il rimando al D.Lgs. 196/2003, che non è la fonte dei tempi di conservazione)
-8. **Reclamo** — Diritto di reclamo al Garante per la protezione dei dati personali (art. 77 GDPR)
-9. **Decisioni automatizzate** — Statement esplicito: **nessuna decisione automatizzata ne' profilazione** (art. 22 GDPR)
+8. **Composizione tissutale** — le percentuali dei tessuti sono inserite a mano dall'operatore; nessuna analisi automatica delle immagini
+
+La dichiarazione **nessuna decisione automatizzata ne' profilazione** (art. 22 GDPR) e' nel file `PRIVACY_POLICY.md` (sezione 10): l'informativa mostrata nell'app ha le otto sezioni qui sopra e non la riporta.
 
 #### Profili giurisdizione e consenso
 
@@ -335,18 +340,20 @@ L'informativa viene mostrata al primo avvio e deve essere accettata prima dell'u
 ### 4.3 Revisioni di sicurezza
 
 - **Maggio 2026:** audit a 3 livelli (sicurezza, legale, bug bounty); finding CRITICAL e HIGH risolti.
-- **Giugno 2026:** corretto il bug della chiave SQLCipher nulla (cifratura DB ora effettiva, con migrazione rekey); database aperto solo post-login; FLAG_SECURE in release; firma release configurata; rimozione scale protette e residui di analisi immagine; schema DB v10; password backup minima 12 caratteri.
-- **Luglio 2026 (questa revisione, v1.1.0-docs):** rimosse le scale Barthel e valutazione rischio cadute (schema DB v11); dolore procedurale opzionale e campi medicazione strutturati; note/anamnesi cifrate; bozza anti-timeout su EncryptedSharedPreferences; audit esteso a eliminazioni e correzioni documentali; report di documentazione PDF con andamento temporale; conferma password backup.
+- **Giugno 2026:** corretto il bug della chiave SQLCipher nulla (cifratura DB ora effettiva, con migrazione rekey); database aperto solo post-login; FLAG_SECURE in release (oggi sempre attivo, anche in debug: vedi §3.4); firma release configurata; rimozione scale protette e residui di analisi immagine; schema DB v10; password backup minima 12 caratteri.
+- **Luglio 2026 (v1.1.0-docs):** rimosse le scale Barthel e valutazione rischio cadute (schema DB v11); dolore procedurale opzionale e campi medicazione strutturati; note/anamnesi cifrate; bozza anti-timeout su EncryptedSharedPreferences; audit esteso a eliminazioni e correzioni documentali; report di documentazione PDF con andamento temporale; conferma password backup.
 
-Punti aperti dichiarati (vedi `SECURITY.md`): audit dell'export, AAD sull'header del backup, binding completo chiave DB↔biometria, revoca consenso in-app, SBOM CycloneDX.
+- **Dicembre 2026 (v1.7.0-docs):** torna l'indice di Barthel (schema DB v14, una tabella in piu'); in mezzo, fra luglio e novembre: foto multiple per medicazione e misure per medicazione (schemi 12 e 13), formato backup v3 con header autenticato, registro delle esportazioni (`EXPORT_PDF`, `EXPORT_PATIENT_BACKUP`).
+
+Punti aperti dichiarati (vedi `SECURITY.md`): binding completo chiave DB↔biometria, revoca consenso in-app, SBOM CycloneDX.
 
 ---
 
 ## 5. Localizzazioni e Tipi di Lesione
 
-### 5.1 Localizzazioni anatomiche (32 siti)
+### 5.1 Localizzazioni anatomiche (38 zone della mappa corporea)
 
-Sacro, tallone sx/dx, trocantere sx/dx, ischio sx/dx, malleolo sx/dx, gomito sx/dx, scapola sx/dx, occipite, orecchio sx/dx, rachide/spinose vertebrali, ginocchio sx/dx, coscia sx/dx, gluteo sx/dx, gamba sx/dx, piede sx/dx, mano sx/dx, torace, addome, altro.
+Le lesioni nuove si registrano toccando una delle 38 zone della mappa: fronte, viso, collo anteriore e posteriore, spalla dx/sx anteriore e posteriore, braccio dx/sx anteriore e posteriore, torace, addome, dorso, sacro, perineo, occipite, gluteo dx/sx, coscia dx/sx anteriore e posteriore, ginocchio dx/sx anteriore e posteriore, gamba dx/sx anteriore e posteriore, caviglia dx/sx anteriore, piede dx/sx, tallone dx/sx. Le lesioni registrate da versioni precedenti possono avere una delle 32 sedi dell'elenco di allora (per esempio trocantere, ischio, malleolo, gomito, scapola, orecchio, mano): restano nel database e compaiono nella zona della mappa a cui sono collegate. **Limite noto:** tre sedi di allora, «ginocchio» destro e sinistro senza lato anteriore o posteriore e «altro», non sono collegate a nessuna zona; una lesione registrata con una di queste sedi non compare nella scheda Lesioni (resta nel database, nei backup e, se ha medicazioni, nello Storico).
 
 ### 5.2 Tipi di lesione (12 tipi)
 
@@ -356,7 +363,7 @@ Nota: l'app **non** effettua stadiazione delle lesioni (es. NPUAP/EPUAP).
 
 ### 5.3 Origini
 
-Comunita', ospedale, RSA, domicilio, sconosciuta.
+Ospedale, RSA, domicilio/comunita', sconosciuta. La voce «Comunita'» separata resta solo per le lesioni registrate da versioni precedenti.
 
 ---
 
@@ -384,4 +391,4 @@ Per segnalazioni di sicurezza o richieste DPO: dev.davide@pm.me (vedi anche `SEC
 
 ---
 
-*Documento aggiornato a giugno 2026. Versione app: v1.0 (build 32), branch di revisione di conformita'.*
+*Documento aggiornato a dicembre 2026. Versione app: v1.7.0-docs (build 62).*

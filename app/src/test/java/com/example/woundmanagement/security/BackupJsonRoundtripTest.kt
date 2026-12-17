@@ -1,5 +1,6 @@
 package com.example.woundmanagement.security
 
+import com.example.woundmanagement.data.db.entity.BarthelAssessmentEntity
 import com.example.woundmanagement.data.db.entity.DressingEventEntity
 import com.example.woundmanagement.data.db.entity.WoundAssessmentEntity
 import org.json.JSONArray
@@ -77,5 +78,36 @@ class BackupJsonRoundtripTest {
         val json = BackupManager.woundsToJson(listOf(wound))
         json.getJSONObject(0).remove("notes")
         assertEquals("", BackupManager.woundsFromJson(json).single().notes)
+    }
+
+    // ── Barthel, tornata con lo schema 14 ──
+
+    private val barthel = BarthelAssessmentEntity(
+        id = 21, patientId = 7,
+        alimentazione = 5, bagno = 0, igienePersonale = 5, vestirsi = 10,
+        continenzaIntestinale = 5, continenzaUrinaria = 10, toilette = 5,
+        trasferimenti = 15, deambulazione = 10, scale = 0,
+        totalScore = 65, notes = "", createdAt = 1700000200000L
+    )
+
+    @Test
+    fun `barthel roundtrip preserva tutti i campi`() {
+        val out = BackupManager.barthelFromJson(BackupManager.barthelToJson(listOf(barthel)))
+        assertEquals(listOf(barthel), out)
+    }
+
+    @Test
+    fun `barthel di un backup fatto prima dello schema 11 torna leggibile`() {
+        // JSON come lo scriveva l'app quando Barthel c'era ancora (stesse chiavi)
+        val legacy = JSONArray(
+            """[{"id":4,"patientId":7,"alimentazione":10,"bagno":5,"igienePersonale":5,
+                 "vestirsi":10,"continenzaIntestinale":10,"continenzaUrinaria":10,"toilette":10,
+                 "trasferimenti":15,"deambulazione":15,"scale":10,"totalScore":100,
+                 "notes":"","createdAt":1680000000000}]"""
+        )
+        val out = BackupManager.barthelFromJson(legacy).single()
+        assertEquals(100, out.totalScore)
+        assertEquals(15, out.trasferimenti)
+        assertEquals(1680000000000L, out.createdAt)
     }
 }

@@ -66,6 +66,7 @@ object PatientReportPdf {
         val norton = dao.getAllNorton().filter { it.patientId == patientId }.sortedBy { it.createdAt }
         val nrs2002 = dao.getAllNRS2002().filter { it.patientId == patientId }.sortedBy { it.createdAt }
         val painNrs = dao.getAllPainNrs().filter { it.patientId == patientId }.sortedBy { it.createdAt }
+        val barthel = dao.getAllBarthel().filter { it.patientId == patientId }.sortedBy { it.createdAt }
 
         val doc = PdfDocument()
         try {
@@ -112,6 +113,7 @@ object PatientReportPdf {
             r.scaleRow(loc4(lang, it = "Norton - rischio lesioni da pressione", en = "Norton - pressure injury risk", fr = "Norton - pressure injury risk", es = "Norton - pressure injury risk"), norton.map { it.createdAt to "${it.totalScore}/20" })
             r.scaleRow(loc4(lang, it = "NRS-2002 - screening finale", en = "NRS-2002 - final screening", fr = "NRS-2002 - dépistage final", es = "NRS-2002 - cribado final"), nrs2002.map { it.createdAt to "${it.totalScore}/7" })
             r.scaleRow(loc4(lang, it = "Dolore (NRS)", en = "Pain (NRS)", fr = "Douleur (NRS)", es = "Dolor (NRS)"), painNrs.map { it.createdAt to "${it.painScore}/10" })
+            r.scaleRow(loc4(lang, it = "Barthel - attività della vita quotidiana", en = "Barthel - activities of daily living", fr = "Barthel - activities of daily living", es = "Barthel - activities of daily living"), barthel.map { it.createdAt to "${it.totalScore}/100" })
             r.scaleTableEnd()
 
             // ── Decorso per sede di ferita ──

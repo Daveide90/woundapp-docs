@@ -21,9 +21,10 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         AuditLogEntity::class,
         NortonAssessmentEntity::class,
         NRS2002AssessmentEntity::class,
-        PainNRSAssessmentEntity::class
+        PainNRSAssessmentEntity::class,
+        BarthelAssessmentEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun nortonDao(): NortonDao
     abstract fun nrs2002Dao(): NRS2002Dao
     abstract fun painNrsDao(): PainNRSDao
+    abstract fun barthelDao(): BarthelDao
     abstract fun backupDao(): BackupDao
 
     companion object {
@@ -88,7 +90,7 @@ abstract class AppDatabase : RoomDatabase() {
                 DB_NAME
             )
                 .openHelperFactory(factory)
-                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                 // Evita crash su downgrade o su schemi pre-4 (inesistenti in questo fork):
                 // distruttivo SOLO in quei casi teorici, mai su un normale mismatch.
                 .fallbackToDestructiveMigrationOnDowngrade()
@@ -285,6 +287,20 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE dressing_events ADD COLUMN lengthCm REAL NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE dressing_events ADD COLUMN widthCm REAL NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE dressing_events ADD COLUMN depthCm REAL NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
+         * v14: torna l'indice di Barthel, con la stessa tabella tolta nello schema 11.
+         * Solo CREATE: nessuna tabella esistente viene toccata, nessun dato viene
+         * spostato o cancellato. IF NOT EXISTS: un database che avesse ancora una vecchia
+         * barthel_assessments (non dovrebbe: lo schema 11 la toglie) non fa fallire
+         * la migrazione.
+         */
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `barthel_assessments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `patientId` INTEGER NOT NULL, `alimentazione` INTEGER NOT NULL, `bagno` INTEGER NOT NULL, `igienePersonale` INTEGER NOT NULL, `vestirsi` INTEGER NOT NULL, `continenzaIntestinale` INTEGER NOT NULL, `continenzaUrinaria` INTEGER NOT NULL, `toilette` INTEGER NOT NULL, `trasferimenti` INTEGER NOT NULL, `deambulazione` INTEGER NOT NULL, `scale` INTEGER NOT NULL, `totalScore` INTEGER NOT NULL, `notes` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`patientId`) REFERENCES `patients`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_barthel_assessments_patientId` ON `barthel_assessments` (`patientId`)")
             }
         }
 

@@ -31,6 +31,7 @@ class PatientDetailViewModel(
     private val nortonDao: NortonDao,
     private val nrs2002Dao: NRS2002Dao,
     private val painNrsDao: PainNRSDao,
+    private val barthelDao: BarthelDao,
     private val dressingEventDao: DressingEventDao,
     private val woundAssessmentDao: WoundAssessmentDao,
     private val dressingPhotoDao: DressingPhotoDao
@@ -188,6 +189,8 @@ class PatientDetailViewModel(
         )
     }.combine(painNrsDao.getByPatient(patientId)) { data, painNrs ->
         data.copy(painNrsScores = painNrs.map { it.createdAt to it.painScore })
+    }.combine(barthelDao.getByPatient(patientId)) { data, barthel ->
+        data.copy(barthelScores = barthel.map { it.createdAt to it.totalScore })
     }.catch { emit(ScaleHistoryData()) }
 
     companion object {
@@ -203,6 +206,7 @@ class PatientDetailViewModel(
                     db.nortonDao(),
                     db.nrs2002Dao(),
                     db.painNrsDao(),
+                    db.barthelDao(),
                     db.dressingEventDao(),
                     db.woundAssessmentDao(),
                     db.dressingPhotoDao()

@@ -108,6 +108,7 @@ object BackupManager {
         json.put("norton", nortonToJson(dao.getAllNorton()))
         json.put("nrs2002", nrs2002ToJson(dao.getAllNRS2002()))
         json.put("painNrs", painNrsToJson(dao.getAllPainNrs()))
+        json.put("barthel", barthelToJson(dao.getAllBarthel()))
         json.put("audit", auditToJson(dao.getAllAudit()))
 
         // Foto: tutte quelle referenziate (copertina dell'evento + foto aggiuntive della
@@ -175,6 +176,7 @@ object BackupManager {
         json.put("norton", nortonToJson(dao.getAllNorton().filter { it.patientId == patientId }))
         json.put("nrs2002", nrs2002ToJson(dao.getAllNRS2002().filter { it.patientId == patientId }))
         json.put("painNrs", painNrsToJson(dao.getAllPainNrs().filter { it.patientId == patientId }))
+        json.put("barthel", barthelToJson(dao.getAllBarthel().filter { it.patientId == patientId }))
         json.put("audit", JSONArray()) // audit non incluso nel backup per-paziente
 
         // Solo le foto referenziate da questo paziente: copertine degli eventi + foto
@@ -229,7 +231,8 @@ object BackupManager {
         }
         val scaleCount = json.jsonArrayOrEmpty("norton").length() +
                 json.jsonArrayOrEmpty("nrs2002").length() +
-                json.jsonArrayOrEmpty("painNrs").length()
+                json.jsonArrayOrEmpty("painNrs").length() +
+                json.jsonArrayOrEmpty("barthel").length()
         return BackupSummary(
             patients = json.jsonArrayOrEmpty("patients").length(),
             wounds = json.jsonArrayOrEmpty("wounds").length(),
@@ -266,6 +269,8 @@ object BackupManager {
         val norton = nortonFromJson(json.jsonArrayOrEmpty("norton"))
         val nrs2002 = nrs2002FromJson(json.jsonArrayOrEmpty("nrs2002"))
         val painNrs = painNrsFromJson(json.jsonArrayOrEmpty("painNrs"))
+        // "barthel": stessa forma dei backup fatti prima dello schema 11, che tornano leggibili
+        val barthel = barthelFromJson(json.jsonArrayOrEmpty("barthel"))
         val backupAudit = auditFromJson(json.jsonArrayOrEmpty("audit"))
         // Righe dressing_photos del backup (per i backup vecchi senza la sezione viene
         // sintetizzata la riga position 0 dal photoUri di ogni evento).
@@ -412,6 +417,11 @@ object BackupManager {
                 val p = pMap[s.patientId] ?: continue
                 if (painNrsSeen.add(p to s.createdAt)) dao.insertPainNrs(s.copy(id = 0, patientId = p))
             }
+            val barthelSeen = dao.getAllBarthel().mapTo(HashSet()) { it.patientId to it.createdAt }
+            for (s in barthel) {
+                val p = pMap[s.patientId] ?: continue
+                if (barthelSeen.add(p to s.createdAt)) dao.insertBarthel(s.copy(id = 0, patientId = p))
+            }
 
             // ── Audit del backup: le righe arrivano marcate «[da backup]», così non si confondono
             //    con le operazioni fatte su questo telefono (revisione esterna del 3/11, W3).
@@ -519,7 +529,7 @@ object BackupManager {
 
     // ── Crittografia ──
 
-    private fun encrypt(data: ByteArray, password: String): ByteArray {
+    internal fun encrypt(data: ByteArray, password: String): ByteArray {
         val salt = ByteArray(SALT_LENGTH).also { SecureRandom().nextBytes(it) }
         val iv = ByteArray(IV_LENGTH).also { SecureRandom().nextBytes(it) }
         val key = deriveKey(password, salt, PBKDF2_ITERATIONS)
@@ -544,7 +554,7 @@ object BackupManager {
         return output.toByteArray()
     }
 
-    private fun decrypt(data: ByteArray, password: String): ByteArray {
+    internal fun decrypt(data: ByteArray, password: String): ByteArray {
         // Header minimo: MAGIC(4) + version(4) + salt + iv
         if (data.size < 4 + 4 + SALT_LENGTH + IV_LENGTH) {
             throw IllegalArgumentException("File non valido")
@@ -569,11 +579,13 @@ object BackupManager {
         val key = deriveKey(password, salt, iterations)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_LENGTH, iv))
-        // v3: l'header era autenticato come AAD → ricostruiscilo identico e verificalo.
+        // v3: l'header era autenticato come AAD. Si usano i byte COSÌ COME STANNO NEL FILE,
+        // compresi i 3 byte di riempimento della versione: se anche uno solo è stato
+        // toccato, il tag GCM non torna e la decifratura fallisce.
         if (version >= 3) {
             val header = ByteArrayOutputStream().apply {
-                write(MAGIC.toByteArray(Charsets.US_ASCII))
-                write(byteArrayOf(version.toByte(), 0, 0, 0))
+                write(magic)
+                write(versionBytes)
                 write(salt)
                 write(iv)
             }.toByteArray()
@@ -791,6 +803,35 @@ object BackupManager {
 
 
 
+
+    internal fun barthelToJson(list: List<BarthelAssessmentEntity>) = JSONArray().apply {
+        list.forEach { e ->
+            put(JSONObject().apply {
+                put("id", e.id); put("patientId", e.patientId)
+                put("alimentazione", e.alimentazione); put("bagno", e.bagno)
+                put("igienePersonale", e.igienePersonale); put("vestirsi", e.vestirsi)
+                put("continenzaIntestinale", e.continenzaIntestinale)
+                put("continenzaUrinaria", e.continenzaUrinaria)
+                put("toilette", e.toilette); put("trasferimenti", e.trasferimenti)
+                put("deambulazione", e.deambulazione); put("scale", e.scale)
+                put("totalScore", e.totalScore)
+                put("notes", e.notes); put("createdAt", e.createdAt)
+            })
+        }
+    }
+
+    internal fun barthelFromJson(arr: JSONArray): List<BarthelAssessmentEntity> = (0 until arr.length()).map { i ->
+        arr.getJSONObject(i).let { o ->
+            BarthelAssessmentEntity(o.getLong("id"), o.getLong("patientId"),
+                o.getInt("alimentazione"), o.getInt("bagno"),
+                o.getInt("igienePersonale"), o.getInt("vestirsi"),
+                o.getInt("continenzaIntestinale"), o.getInt("continenzaUrinaria"),
+                o.getInt("toilette"), o.getInt("trasferimenti"),
+                o.getInt("deambulazione"), o.getInt("scale"),
+                o.getInt("totalScore"),
+                o.optString("notes", ""), o.getLong("createdAt"))
+        }
+    }
 
     private fun nrs2002ToJson(list: List<NRS2002AssessmentEntity>) = JSONArray().apply {
         list.forEach { e ->

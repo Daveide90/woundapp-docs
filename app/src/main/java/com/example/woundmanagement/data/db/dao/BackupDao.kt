@@ -27,6 +27,9 @@ interface BackupDao {
     @Query("SELECT * FROM pain_nrs_assessments")
     suspend fun getAllPainNrs(): List<PainNRSAssessmentEntity>
 
+    @Query("SELECT * FROM barthel_assessments")
+    suspend fun getAllBarthel(): List<BarthelAssessmentEntity>
+
     @Query("SELECT * FROM audit_log")
     suspend fun getAllAudit(): List<AuditLogEntity>
 
@@ -85,5 +88,6 @@ interface BackupDao {
     @Insert suspend fun insertNorton(assessment: NortonAssessmentEntity): Long
     @Insert suspend fun insertNRS2002(assessment: NRS2002AssessmentEntity): Long
     @Insert suspend fun insertPainNrs(assessment: PainNRSAssessmentEntity): Long
+    @Insert suspend fun insertBarthel(assessment: BarthelAssessmentEntity): Long
     @Insert suspend fun insertAudit(log: AuditLogEntity): Long
 }

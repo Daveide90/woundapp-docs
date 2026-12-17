@@ -5,6 +5,20 @@
 > la build più alta è la più recente. Versione e build sono riportati nel nome del file APK
 > (es. `WoundAppDocs_v1.0_build32.apk`) e in app (schermata Backup).
 
+## [1.7.0-docs] · 2026-12-17
+
+Versione **1.7.0-docs** (versionCode 62). Torna l'indice di Barthel; il database passa allo schema 14.
+
+- **Torna l'indice di Barthel** (10 attività, 0–100) nella scheda Scale. Come per gli altri strumenti, l'app registra le voci scelte dall'operatore e mostra la somma: nessuna fascia, soglia, colore o commento sul risultato.
+- **Testi dalle fonti, senza riformulazioni.** In inglese le voci sono quelle del modulo originale di Mahoney e Barthel (1965), usato con permesso per scopi non commerciali. In italiano sono quelle della versione italiana validata (Galeoto e colleghi, 2015, licenza Creative Commons Attribution). Le due citazioni sono in schermata.
+- **Database allo schema 14.** La migrazione aggiunge una tabella e non tocca le altre. I backup fatti quando Barthel c'era già tornano leggibili per intero; i backup nuovi la contengono.
+- **Fonti e licenze in vista.** Le condizioni d'uso dell'indice di Barthel e della sua versione italiana sono anche in Impostazioni › Licenze di terzi.
+- **Documenti corretti.** L'informativa ora dice che il report PDF non è cifrato (l'app avvisa prima di crearlo); la documentazione tecnica è riallineata al codice su chiave del database, Keystore, cartelle condivise, formato del backup e registro delle esportazioni.
+- **Limite noto dichiarato in SECURITY.md.** La SQLite dentro la libreria del database (3.53.3) ha dieci vulnerabilità corrette nella 3.54.0; l'esposizione è ritenuta bassa e la correzione è il prossimo lavoro.
+- **Altri limiti noti dichiarati in SECURITY.md.** Il 17/12/2026 un controllo di sicurezza sul codice cambiato in questa versione, fatto leggendolo e senza eseguirlo, non ha confermato vulnerabilità. Restano aperte due ipotesi sul login, presenti già nella 1.6.9 e non provate su un telefono. Nella prima, un'altra app installata sullo stesso telefono potrebbe aprire una schermata interna senza passare dal login. Nella seconda, le schermate interne potrebbero tornare senza login quando Android ricrea l'app, per esempio dopo averla chiusa in secondo piano. Lo stesso controllo ha trovato un limite nel ripristino: l'app non ricontrolla i valori dell'indice di Barthel contenuti nel file di backup. Un file preparato o modificato fuori dall'app può quindi portare un totale che il modulo non produce. Le correzioni sono pianificate; i dettagli sono nella sezione 6 di SECURITY.md.
+- **Backup: intestazione autenticata per intero.** Nel formato v3 anche i tre byte di riempimento della versione rientrano nei dati autenticati. Prima un file con quei tre byte alterati veniva accettato lo stesso; non cambiava niente nei dati, ma la documentazione diceva il contrario. I backup già fatti restano leggibili.
+- **Test.** 16 test nuovi, 74 in tutto: tutte le voci di Barthel confrontate parola per parola con le due fonti, valori non previsti rifiutati, totali, salvataggio e ripristino nel backup, intestazione del backup controllata byte per byte (36 byte), condizioni di Barthel nell'elenco delle licenze.
+
 ## [1.6.9-docs] · 2026-11-06
 
 Versione **1.6.9-docs** (versionCode 60). Correzioni da una revisione indipendente della pubblicazione; nessun cambiamento clinico o di schema dati.

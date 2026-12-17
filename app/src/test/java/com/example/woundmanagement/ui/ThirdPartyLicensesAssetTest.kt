@@ -43,4 +43,20 @@ class ThirdPartyLicensesAssetTest {
             "Guava ListenableFuture", "JSpecify", "JetBrains Java Annotations", "SQLCipher", "LibTomCrypt")
             .forEach { assertTrue("manca $it", text.contains(it)) }
     }
+
+    @Test
+    fun statesTheTermsOfTheBarthelIndexAndOfItsItalianVersion() {
+        // Condizioni del titolare (uso non commerciale con citazione) e attribuzione della
+        // versione italiana (autori, fonte, licenza, modifiche), come chiede la CC BY.
+        listOf("Mahoney FI, Barthel D.", "Used with permission",
+            "The Maryland State Medical Society holds the copyright for the Barthel Index",
+            "non-commercial purposes", "Galeoto G", "https://doi.org/10.23937/2378-3001/2/2/1028",
+            "Creative Commons Attribution", "Changes: capitalisation and spacing of the item titles only",
+            "Permission is required\n  to modify the Barthel Index or to use it for commercial purposes",
+            "Serve un permesso per modificarlo o per usarlo a scopi commerciali",
+            "Lauta A, Palumbo A, Castiglia SF, Mollica R, Santilli V, Sacchetti ML",
+            "provided the original author and source are credited",
+            "Modifiche: solo maiuscole e spaziature dei titoli delle voci")
+            .forEach { assertTrue("manca $it", text.contains(it)) }
+    }
 }

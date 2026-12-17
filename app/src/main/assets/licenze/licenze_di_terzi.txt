@@ -1,5 +1,33 @@
-WoundApp Docs usa componenti open source di altri autori. Ognuno resta sotto la propria licenza; qui sotto ci sono gli autori, le licenze e i testi completi.
-WoundApp Docs uses open source components by other authors. Each keeps its own licence; authors, licences and full texts follow.
+WoundApp Docs usa componenti open source di altri autori e, per le scale di valutazione, testi di altri titolari. Ognuno resta sotto la propria licenza o le proprie condizioni; qui sotto ci sono gli autori, le condizioni delle scale e i testi completi delle licenze open source.
+WoundApp Docs uses open source components by other authors and, for the assessment scales, wording owned by others. Each keeps its own licence or terms; authors, the terms of the scales and the full texts of the open source licences follow.
+
+SCALE DI VALUTAZIONE / ASSESSMENT SCALES
+
+Indice di Barthel / Barthel Index
+  Mahoney FI, Barthel D. "Functional evaluation: the Barthel Index."
+  Maryland State Med Journal 1965;14:56-61. Used with permission.
+  The Maryland State Medical Society holds the copyright for the Barthel Index. It may be
+  used freely for non-commercial purposes with the citation above. Permission is required
+  to modify the Barthel Index or to use it for commercial purposes.
+  (Traduzione: la Maryland State Medical Society detiene il diritto d'autore sull'indice di
+  Barthel. L'indice si può usare liberamente per scopi non commerciali con la citazione qui
+  sopra. Serve un permesso per modificarlo o per usarlo a scopi commerciali.)
+  In inglese l'app mostra le voci del modulo originale, senza modifiche.
+  In English the app shows the items of the original form, unmodified.
+
+Indice di Barthel, versione italiana / Barthel Index, Italian version
+  Galeoto G, Lauta A, Palumbo A, Castiglia SF, Mollica R, Santilli V, Sacchetti ML.
+  "The Barthel Index: Italian Translation, Adaptation and Validation."
+  Int J Neurol Neurother 2015;2:028. https://doi.org/10.23937/2378-3001/2/2/1028
+  Copyright (c) 2015 Galeoto G. This is an open-access article distributed under the terms
+  of the Creative Commons Attribution License, which permits unrestricted use, distribution,
+  and reproduction in any medium, provided the original author and source are credited.
+  (Traduzione: articolo ad accesso aperto distribuito con licenza Creative Commons
+  Attribution, che permette uso, distribuzione e riproduzione senza restrizioni su ogni
+  mezzo, purché siano citati l'autore originale e la fonte. L'articolo non indica la
+  versione della licenza. / The article does not state the licence version.)
+  Modifiche: solo maiuscole e spaziature dei titoli delle voci.
+  Changes: capitalisation and spacing of the item titles only.
 
 COMPONENTI / COMPONENTS
 

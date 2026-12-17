@@ -364,6 +364,7 @@ private fun WoundManagementNavHostContent(
                     onNortonClick = { navController.navigate("norton/$patientId") },
                     onNRS2002Click = { navController.navigate("nrs2002/$patientId") },
                     onPainNRSClick = { navController.navigate("painNrs/$patientId") },
+                    onBarthelClick = { navController.navigate("barthel/$patientId") },
                     onPatientUpdate = { vm.updatePatient(it, AuditRepository(db.auditDao())) },
                     onDeletePatient = {
                         vm.deletePatient(AuditRepository(db.auditDao()), context) {
@@ -578,6 +579,22 @@ private fun WoundManagementNavHostContent(
                     patientId = patientId,
                     onSave = { painScore, painLocation, painType, painCharacter, aggravating, relieving ->
                         vm.savePainNRS(painScore, painLocation, painType, painCharacter, aggravating, relieving) { saveAndPop() }
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            // Barthel Index
+            composable(
+                "barthel/{patientId}",
+                arguments = listOf(navArgument("patientId") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val patientId = backStackEntry.arguments?.getLong("patientId") ?: return@composable
+                val vm: AssessmentScalesViewModel = viewModel(factory = AssessmentScalesViewModel.factory(patientId))
+                BarthelAssessmentScreen(
+                    patientId = patientId,
+                    onSave = { score ->
+                        vm.saveBarthel(score) { saveAndPop() }
                     },
                     onBack = { navController.popBackStack() }
                 )

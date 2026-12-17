@@ -94,6 +94,7 @@ fun PatientDetailScreen(
     onNortonClick: () -> Unit = {},
     onNRS2002Click: () -> Unit = {},
     onPainNRSClick: () -> Unit = {},
+    onBarthelClick: () -> Unit = {},
     onPatientUpdate: (PatientEntity) -> Unit = {},
     onDeletePatient: () -> Unit = {},
     onDeleteWound: (Long) -> Unit = {},
@@ -347,7 +348,8 @@ fun PatientDetailScreen(
                 dateFormat = dateFormat,
                 onNortonClick = onNortonClick,
                 onNRS2002Click = onNRS2002Click,
-                onPainNRSClick = onPainNRSClick
+                onPainNRSClick = onPainNRSClick,
+                onBarthelClick = onBarthelClick
             )
             1 -> AssessmentsTab(
                 assessments = assessments,
@@ -464,7 +466,8 @@ private fun PatientBackupPasswordDialog(
 data class ScaleHistoryData(
     val nortonScores: List<Pair<Long, Int>> = emptyList(),
     val nrs2002Scores: List<Pair<Long, Int>> = emptyList(),
-    val painNrsScores: List<Pair<Long, Int>> = emptyList()
+    val painNrsScores: List<Pair<Long, Int>> = emptyList(),
+    val barthelScores: List<Pair<Long, Int>> = emptyList()
 )
 
 /**
@@ -827,7 +830,8 @@ private fun AssessmentScalesTab(
     dateFormat: SimpleDateFormat,
     onNortonClick: () -> Unit,
     onNRS2002Click: () -> Unit,
-    onPainNRSClick: () -> Unit
+    onPainNRSClick: () -> Unit,
+    onBarthelClick: () -> Unit
 ) {
     var showTrends by remember { mutableStateOf(false) }
 
@@ -835,7 +839,8 @@ private fun AssessmentScalesTab(
     val hasTrendData = scaleHistoryData != null && (
         scaleHistoryData.nortonScores.isNotEmpty() ||
         scaleHistoryData.nrs2002Scores.isNotEmpty() ||
-        scaleHistoryData.painNrsScores.isNotEmpty()
+        scaleHistoryData.painNrsScores.isNotEmpty() ||
+        scaleHistoryData.barthelScores.isNotEmpty()
     )
 
     LazyColumn(
@@ -946,6 +951,21 @@ private fun AssessmentScalesTab(
                     }
                 }
 
+                // Barthel
+                if (scaleHistoryData.barthelScores.isNotEmpty()) {
+                    item {
+                        ScaleTrendCard(
+                            title = S.barthelScale,
+                            subtitle = S.barthelSubtitle,
+                            scores = scaleHistoryData.barthelScores,
+                            dateFormat = dateFormat,
+                            minValue = 0,
+                            maxValue = 100,
+                            legend = S.barthelLegend
+                        )
+                    }
+                }
+
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -1014,6 +1034,28 @@ private fun AssessmentScalesTab(
                 icon = Icons.Default.Healing,
                 iconColor = com.example.woundmanagement.ui.theme.ScaleIconPain,
                 onClick = onPainNRSClick
+            )
+        }
+
+        // Autonomia
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                S.autonomySection,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        // Barthel Index Card
+        item {
+            ScaleCard(
+                title = S.barthelScale,
+                description = S.barthelDesc,
+                details = S.barthelDetails,
+                icon = Icons.Default.Accessibility,
+                iconColor = com.example.woundmanagement.ui.theme.ScaleIconBarthel,
+                onClick = onBarthelClick
             )
         }
     }

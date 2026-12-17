@@ -24,8 +24,8 @@ android {
         targetSdk = 34
         // Numerazione progressiva: versionName = versione "commerciale" (v1.0);
         // versionCode = numero di build, +1 a ogni consegna (il più alto è il più recente).
-        versionCode = 60
-        versionName = "1.6.9-docs"
+        versionCode = 62
+        versionName = "1.7.0-docs"
     }
 
     signingConfigs {

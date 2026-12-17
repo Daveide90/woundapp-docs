@@ -37,6 +37,7 @@ val ScaleNeutral = Color(0xFF607D8B)      // pallino/punti dei grafici di andame
 val ScaleIconNorton = Color(0xFF5C6BC0)   // icona card Norton
 val ScaleIconNrs2002 = Color(0xFF2E7D32)  // icona card NRS-2002
 val ScaleIconPain = Color(0xFFC62828)     // icona card Dolore NRS
+val ScaleIconBarthel = Color(0xFF00838F)  // icona card Barthel
 
 val TissueBlack = Color(0xFF1A1A1A)
 val TissueYellow = Color(0xFFE6C619)
